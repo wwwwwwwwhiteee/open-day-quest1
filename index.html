@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open Day Quest</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1222;color:#eaf2ff;font-family:system-ui,sans-serif}
+#app{max-width:900px;margin:auto}.hero{padding:24px;background:radial-gradient(circle at 85% 10%,#245c89 0,transparent 35%),linear-gradient(135deg,#142b4c,#10182b)}
+h1{font-size:clamp(25px,5vw,38px);margin:0 0 8px}h2{font-size:21px;margin:0 0 10px}
+p{color:#bdcce1;line-height:1.5}.content{padding:18px}.panel{background:#141f33;border:1px solid #2a3d59;border-radius:15px;padding:17px;margin:14px 0}
+button{cursor:pointer;border:0;border-radius:11px;padding:13px 17px;font-weight:800;background:#39b9dc;color:#061827;font-size:15px}
+button:disabled{opacity:.45;cursor:not-allowed}.gold{background:#f5c45c;color:#29200b}.secondary{background:#263b58;color:#eaf2ff;border:1px solid #466080}
+input{width:100%;padding:13px;border-radius:10px;background:#0b1628;color:white;border:1px solid #456080;margin:8px 0 14px;font-size:16px}
+.hidden{display:none!important}.pill{display:inline-block;border-radius:30px;padding:5px 10px;background:#263d5a;color:#cde5f7;font-size:12px;font-weight:800}
+.stats{display:flex;gap:18px;flex-wrap:wrap;font-size:14px}.map{background:#26374b;border:5px solid #53677e;border-radius:16px;padding:14px}
+.corridor{max-width:560px;margin:auto;background:#a7b3bf;color:#17283b;border:4px solid #d5dde5;border-radius:13px;padding:15px;min-height:320px;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+.roomrow{display:grid;grid-template-columns:1fr 1fr;gap:12px}.room{border:3px solid #52677e;background:#e3eaf0;color:#1b2b40;border-radius:9px;padding:10px 5px;min-height:85px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.room .emoji{font-size:24px}.room.locked{background:#596777;color:#d0d7df}.room.done{background:#c9f2d9;border-color:#279b66;color:#104b31}.room.current{outline:4px solid #f5c45c}
+.progress{height:10px;background:#263a54;border-radius:20px;overflow:hidden}.progress>div{height:100%;background:linear-gradient(90deg,#35c4df,#7ce3b0);width:0;transition:.3s}
+.choice{display:block;width:100%;text-align:left;background:#20334d;color:#eaf2ff;border:1px solid #405977;margin:9px 0;padding:14px;border-radius:10px}.choice.correct{border:2px solid #49d28c;background:#164632}.choice.wrong{border:2px solid #ee7979;background:#512b35}
+.muted{color:#9eb1ca;font-size:13px}.avatar{font-size:30px;animation:bob .7s infinite alternate}@keyframes bob{to{transform:translateY(-5px)}}
+.certificate{background:#fffdf2;color:#1d2b3c;border:9px double #c49a43;padding:25px;text-align:center;border-radius:8px}.certificate p{color:#39495b}.certificate h2{font-family:Georgia,serif;color:#9a7020;font-size:27px}.certname{font:bold 26px Georgia,serif;border-bottom:1px solid #bba56f;padding:12px}
+@media(min-width:650px){.content{padding:24px}.corridor{min-height:360px;padding:20px}}
+@media print{body{background:white!important}body *{visibility:hidden!important}#certificate,#certificate *{visibility:visible!important}#certificate{position:absolute;left:0;top:0;width:100%;background:white!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<header class="hero">
+ <div class="pill">OPEN DAY · MISSIONE INFORMATICA</div><h1>🎮 OPEN DAY QUEST</h1>
+ <p>Esplora la scuola, supera le sfide informatiche e conquista il tuo attestato!</p>
+ <div class="stats"><span>⭐ Punti: <b id="score">0</b></span><span>🎟️ Pass: <b id="passes">0/3</b></span><span>📍 Tappa: <b id="stage">Preparazione</b></span></div>
+</header>
+<main class="content">
+<section id="welcome" class="panel"><h2>Benvenuto, futuro esploratore!</h2><p>Inserisci il tuo nome e cognome per iniziare.</p><label for="playerName">Nome e cognome</label><input id="playerName" maxlength="60" placeholder="Scrivi qui il tuo nome e cognome"><button id="begin" style="width:100%">INIZIA L'AVVENTURA →</button><p class="muted">Dopo questo pulsante dovrai premere START per cominciare.</p></section>
+<section id="startScreen" class="panel hidden" style="text-align:center"><div style="font-size:48px">🚪</div><h2>Sei all'ingresso della scuola!</h2><p>Segui il percorso obbligatorio, un'aula alla volta.</p><div style="font-size:48px;margin:15px">🧑‍🎓</div><button id="startGame" class="gold" style="width:100%">▶ START — COMINCIA IL PERCORSO</button></section>
+<section id="game" class="hidden">
+ <div class="panel"><div style="display:flex;justify-content:space-between"><b>Avanzamento della missione</b><span id="progressLabel" class="muted">0%</span></div><div class="progress"><div id="progressBar"></div></div><p class="muted">Completa le tre aule nell'ordine, poi affronta l'esame finale.</p></div>
+ <div class="map"><div class="corridor">
+  <div style="display:flex;justify-content:space-between;font-weight:900;font-size:12px"><span>🚪 START</span><span>🏁 USCITA</span></div><div style="text-align:center;font-size:11px;font-weight:900;letter-spacing:2px">CORRIDOIO PRINCIPALE</div>
+  <div class="roomrow"><button class="room" data-room="0"><span class="emoji">🧩</span><b>AULA 1</b><span>Escape Room</span></button><button class="room locked" data-room="1" disabled><span class="emoji">🏓</span><b>AULA 2</b><span>Ping Pong</span></button></div>
+  <div style="text-align:center"><span class="avatar">🧑‍🎓</span></div>
+  <div class="roomrow"><button class="room locked" data-room="2" disabled><span class="emoji">💾</span><b>AULA 3</b><span>Museo informatico</span></button><button class="room locked" disabled><span class="emoji">🔒</span><b>AULA 4</b><span>Non accessibile</span></button></div>
+  <div id="labRoom" class="room locked" style="max-width:270px;width:100%;margin:auto"><span class="emoji">🖥️</span><b>LABORATORIO INFORMATICO</b><span>Esame finale</span></div>
+  <div style="display:flex;justify-content:space-between;font-weight:900;font-size:12px"><span>📍 PERCORSO GUIDATO</span><span>➡️</span></div>
+ </div></div>
+ <div class="panel"><h2 id="nextTitle">Prossima tappa: Aula 1</h2><p id="nextDescription">Seleziona la prima porta per scoprire la stanza.</p><span class="pill" id="passStatus">Pass ottenuti: 0/3</span> <span class="pill">2 punti per risposta corretta</span></div>
+</section>
+<section id="quizPanel" class="panel hidden"><div style="display:flex;justify-content:space-between;gap:8px"><span class="pill" id="quizRoom">AULA 1</span><span class="muted" id="questionCounter">Domanda 1 di 3</span></div><h2 id="quizTitle">Sfida informatica</h2><p id="questionText"></p><div id="answers"></div><p id="feedback" aria-live="polite"></p><p id="autoNotice" class="muted">Seleziona una risposta per continuare.</p></section>
+<section id="roomResult" class="panel hidden" style="text-align:center"><div style="font-size:48px">🎟️</div><h2 id="roomResultTitle"></h2><p id="roomResultText"></p><button id="roomContinue" class="gold" style="width:100%">CONTINUA →</button></section>
+<section id="labIntro" class="panel hidden" style="text-align:center"><div style="font-size:48px">🖥️</div><h2>Hai sbloccato il laboratorio!</h2><p>Hai ottenuto tutti e tre i pass. Ora il Professore Virtuale ti propone un esame finale di 5 domande più impegnative.</p><div style="font-size:48px">👨‍🏫</div><p><b>Per superare l'esame devi rispondere correttamente ad almeno 3 domande su 5.</b></p><button id="enterLab" class="gold" style="width:100%">ENTRA NEL LABORATORIO →</button></section>
+<section id="finalQuizPanel" class="panel hidden"><div style="display:flex;justify-content:space-between"><span class="pill">ESAME FINALE · LABORATORIO</span><span id="finalCounter" class="muted">Domanda 1 di 5</span></div><h2>👨‍🏫 Il Professore Virtuale</h2><p id="finalQuestion"></p><div id="finalAnswers"></div><p id="finalFeedback"></p><p id="finalNotice" class="muted"></p></section>
+<section id="finalResult" class="panel hidden" style="text-align:center"><div style="font-size:48px">🏆</div><h2 id="resultTitle"></h2><p id="resultText"></p><button id="retryFinal" class="secondary hidden" style="width:100%">RIPROVA L'ESAME FINALE</button><button id="showCertificate" class="gold hidden" style="width:100%">EMETTI IL MIO ATTESTATO</button></section>
+<section id="certificatePanel" class="panel hidden"><div id="certificate" class="certificate"><div style="font-size:40px">🏅</div><p style="font-weight:bold;letter-spacing:2px">OPEN DAY · ATTESTATO DI PARTECIPAZIONE</p><h2>Certificato di Esploratore Digitale</h2><p>Si certifica che</p><div id="certName" class="certname"></div><p>ha completato il percorso interattivo della scuola, superando le sfide delle tre aule e l'esame finale di informatica presso il Laboratorio Informatico.</p><p>Punteggio complessivo</p><div id="certScore" style="font-size:30px;font-weight:900"></div><p>Valutazione finale</p><div id="certGrade" style="font-size:36px;font-weight:900;color:#9a7020"></div><p>Complimenti per la curiosità, l'impegno e le competenze digitali dimostrate!</p><div style="display:flex;justify-content:space-between;font-size:12px;margin-top:25px"><span>OPEN DAY</span><span>LABORATORIO INFORMATICO</span></div></div><button id="printCertificate" style="width:100%;margin-top:15px">🖨️ STAMPA / SALVA IN PDF</button></section>
+<p class="muted" style="text-align:center">I pass sono virtuali e vengono verificati dal personale scolastico: non aprono fisicamente le porte delle aule.</p>
+</main></div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const sections=['welcome','startScreen','game','quizPanel','roomResult','labIntro','finalQuizPanel','finalResult','certificatePanel'];
+const show=id=>sections.forEach(s=>$(s).classList.toggle('hidden',s!==id));
+const rooms=[
+{name:'Aula 1 · Escape Room',desc:'Risolvi gli enigmi digitali e dimostra di conoscere le basi dell’informatica.',qs:[
+{q:'Quale componente è considerato il cervello del computer?',a:['CPU','Monitor','Tastiera'],c:0},
+{q:'Quale tra questi è un dispositivo di input?',a:['Stampante','Mouse','Monitor'],c:1},
+{q:'A cosa serve un sistema operativo?',a:['A gestire le risorse del computer','A stampare soltanto','A collegare solo le casse'],c:0}]},
+{name:'Aula 2 · Ping Pong',desc:'Una sfida sui componenti e sui programmi che usiamo ogni giorno.',qs:[
+{q:'Quale memoria perde normalmente i dati quando il computer si spegne?',a:['SSD','RAM','ROM'],c:1},
+{q:'Quale tra questi è un software?',a:['Windows','Processore','Scheda madre'],c:0},
+{q:'Quale componente collega le parti principali del computer?',a:['Scheda madre','Mouse','Alimentatore esterno USB'],c:0}]},
+{name:'Aula 3 · Museo informatico',desc:'Scopri come funzionano i computer e come comunicano tra loro.',qs:[
+{q:'Che cosa identifica un indirizzo IP?',a:['Un dispositivo in una rete','Un file di testo','La velocità della tastiera'],c:0},
+{q:'Quale unità misura la capacità di archiviazione?',a:['Gigabyte','Volt','Hertz'],c:0},
+{q:'A cosa serve un browser?',a:['A navigare sul web','A raffreddare la CPU','A modificare la RAM'],c:0}]}
+];
+const finalQs=[
+{q:'Qual è la funzione principale del DNS in una rete?',a:['Tradurre nomi di dominio in indirizzi IP','Cifrare automaticamente tutti i file','Aumentare la memoria RAM'],c:0},
+{q:'Quale protocollo protegge la comunicazione web tramite cifratura?',a:['HTTP','HTTPS','FTP'],c:1},
+{q:'Che cosa indica il termine phishing?',a:['Un tentativo fraudolento di rubare informazioni','Un sistema di backup','Un linguaggio di programmazione'],c:0},
+{q:'In un algoritmo, che cosa rappresenta una condizione IF?',a:['Una decisione basata su una verifica','Un tipo di memoria','Un collegamento di rete'],c:0},
+{q:'Qual è il compito principale di un firewall?',a:['Filtrare il traffico di rete secondo regole di sicurezza','Aumentare la risoluzione dello schermo','Comprimere le immagini'],c:0}
+];
+let name='',score=0,unlocked=0,completed=[false,false,false],roomIndex=0,qIndex=0,roomCorrect=0,started=false,locked=false,finalIndex=0,finalCorrect=0,finalPassed=false,timer=null;
+function update(){
+$('score').textContent=score;$('passes').textContent=completed.filter(Boolean).length+'/3';$('passStatus').textContent='Pass ottenuti: '+completed.filter(Boolean).length+'/3';
+$('stage').textContent=finalPassed?'Completato':unlocked<3?'Aula '+(unlocked+1):'Laboratorio';
+let pct=finalPassed?100:Math.round(completed.filter(Boolean).length/4*100);$('progressBar').style.width=pct+'%';$('progressLabel').textContent=pct+'%';
+document.querySelectorAll('[data-room]').forEach(btn=>{let i=+btn.dataset.room;btn.disabled=!started||i!==unlocked||completed[i];btn.classList.toggle('locked',i>unlocked&&!completed[i]);btn.classList.toggle('done',completed[i]);btn.classList.toggle('current',started&&i===unlocked&&!completed[i]);btn.innerHTML=`<span class="emoji">${['🧩','🏓','💾'][i]}</span><b>AULA ${i+1}</b><span>${['Escape Room','Ping Pong','Museo informatico'][i]}</span><span>${completed[i]?'✓ PASS OTTENUTO':i===unlocked?'🔓 DISPONIBILE':'🔒 BLOCCATA'}</span>`;});
+$('labRoom').classList.toggle('done',finalPassed);$('labRoom').classList.toggle('locked',!completed.every(Boolean));$('labRoom').innerHTML=`<span class="emoji">🖥️</span><b>LABORATORIO INFORMATICO</b><span>${finalPassed?'✓ ESAME COMPLETATO':completed.every(Boolean)?'🔓 DISPONIBILE':'🔒 BLOCCATO'}</span>`;
+$('nextTitle').textContent=unlocked<3?'Prossima tappa: Aula '+(unlocked+1):'Prossima tappa: Laboratorio informatico';$('nextDescription').textContent=unlocked<3?rooms[unlocked].desc:'Hai conquistato tutti i pass. È il momento dell’esame finale.';
+}
+$('begin').onclick=()=>{name=$('playerName').value.trim();if(!name){$('playerName').focus();return;}$('certName').textContent=name;show('startScreen');$('stage').textContent='Ingresso';};
+$('startGame').onclick=()=>{started=true;show('game');update();};
+document.querySelectorAll('[data-room]').forEach(btn=>btn.onclick=()=>{let i=+btn.dataset.room;if(!started||i!==unlocked||completed[i])return;startRoom(i);});
+function startRoom(i){clearTimeout(timer);roomIndex=i;qIndex=0;roomCorrect=0;show('quizPanel');$('quizRoom').textContent=rooms[i].name;$('quizTitle').textContent='Sfida informatica · 3 domande';renderRoom();}
+function renderRoom(){
+locked=false;let q=rooms[roomIndex].qs[qIndex];$('questionCounter').textContent=`Domanda ${qIndex+1} di 3`;$('questionText').textContent=q.q;$('feedback').textContent='';$('autoNotice').textContent='Seleziona una risposta: passerai automaticamente alla domanda successiva.';$('answers').innerHTML='';
+q.a.forEach((a,i)=>{let b=document.createElement('button');b.className='choice';b.textContent=String.fromCharCode(65+i)+') '+a;b.onclick=()=>answerRoom(i);$('answers').appendChild(b);});
+}
+function answerRoom(choice){
+if(locked)return;locked=true;let q=rooms[roomIndex].qs[qIndex],buttons=[...$('answers').children];buttons.forEach((b,i)=>{b.disabled=true;if(i===q.c)b.classList.add('correct');if(i===choice&&i!==q.c)b.classList.add('wrong');});
+if(choice===q.c){roomCorrect++;score+=2;$('score').textContent=score;$('feedback').textContent='✓ Risposta corretta! +2 punti';}else $('feedback').textContent='✗ Risposta errata. Risposta corretta: '+q.a[q.c];
+$('autoNotice').textContent=qIndex<2?'Prossima domanda tra un istante…':'Quiz terminato: calcolo del risultato…';
+timer=setTimeout(()=>{if(qIndex<2){qIndex++;renderRoom();}else finishRoom();},1000);
+}
+function finishRoom(){
+if(roomCorrect===0){$('roomResultTitle').textContent='Nessun pass ottenuto';$('roomResultText').textContent='Non hai risposto correttamente a nessuna delle tre domande. Riprova il quiz. Non hai perso punti.';$('roomContinue').textContent='RIPROVA IL QUIZ';$('roomContinue').onclick=()=>startRoom(roomIndex);}
+else{completed[roomIndex]=true;unlocked=roomIndex+1;update();$('roomResultTitle').textContent='🎟️ PASS AULA '+(roomIndex+1)+' CONQUISTATO!';$('roomResultText').textContent=`Hai risposto correttamente a ${roomCorrect} domande su 3 e hai guadagnato ${roomCorrect*2} punti. ${roomIndex<2?'La prossima aula è ora sbloccata.':'Hai ottenuto tutti e tre i pass: il laboratorio è pronto!'}`;$('roomContinue').textContent=roomIndex<2?'VAI ALL’AULA '+(roomIndex+2)+' →':'VAI AL LABORATORIO →';$('roomContinue').onclick=()=>{if(completed.every(Boolean)){show('labIntro');update();}else{show('game');update();}};}
+show('roomResult');
+}
+$('enterLab').onclick=()=>{finalIndex=0;finalCorrect=0;show('finalQuizPanel');renderFinal();};
+function renderFinal(){locked=false;let q=finalQs[finalIndex];$('finalCounter').textContent=`Domanda ${finalIndex+1} di 5`;$('finalQuestion').textContent=q.q;$('finalFeedback').textContent='';$('finalNotice').textContent='Seleziona una risposta per continuare automaticamente.';$('finalAnswers').innerHTML='';q.a.forEach((a,i)=>{let b=document.createElement('button');b.className='choice';b.textContent=String.fromCharCode(65+i)+') '+a;b.onclick=()=>answerFinal(i);$('finalAnswers').appendChild(b);});}
+function answerFinal(choice){
+if(locked)return;locked=true;let q=finalQs[finalIndex],buttons=[...$('finalAnswers').children];buttons.forEach((b,i)=>{b.disabled=true;if(i===q.c)b.classList.add('correct');if(i===choice&&i!==q.c)b.classList.add('wrong');});
+if(choice===q.c){finalCorrect++;$('finalFeedback').textContent='✓ Risposta corretta!';}else $('finalFeedback').textContent='✗ Risposta corretta: '+q.a[q.c];
+$('finalNotice').textContent=finalIndex<4?'Prossima domanda tra un istante…':'Esame terminato: calcolo del risultato…';
+timer=setTimeout(()=>{if(finalIndex<4){finalIndex++;renderFinal();}else finishFinal();},1000);
+}
+function finishFinal(){
+if(finalCorrect>=3){finalPassed=true;score+=finalCorrect*2;update();$('resultTitle').textContent='🏆 Esame superato!';$('resultText').textContent=`Hai risposto correttamente a ${finalCorrect} domande su 5 e hai ottenuto ${finalCorrect*2} punti bonus. Punteggio complessivo: ${score}. Ora puoi emettere l’attestato.`;$('retryFinal').classList.add('hidden');$('showCertificate').classList.remove('hidden');}
+else{$('resultTitle').textContent='Ci sei quasi! Riprova.';$('resultText').textContent=`Hai risposto correttamente a ${finalCorrect} domande su 5. Servono almeno 3 risposte corrette. I punti delle aule restano invariati.`;$('retryFinal').classList.remove('hidden');$('showCertificate').classList.add('hidden');}
+show('finalResult');
+}
+$('retryFinal').onclick=()=>{clearTimeout(timer);finalIndex=0;finalCorrect=0;show('finalQuizPanel');renderFinal();};
+$('showCertificate').onclick=()=>{let grade=score>=25?10:score>=21?9:score>=16?8:score>=11?7:6;$('certName').textContent=name;$('certScore').textContent=score+' / 28';$('certGrade').textContent=grade+'/10';show('certificatePanel');};
+$('printCertificate').onclick=()=>window.print();
+update();
+})();
+</script>
+</body></html>
